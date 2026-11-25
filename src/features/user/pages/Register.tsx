@@ -1,18 +1,62 @@
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import {
+  validateRegister,
+  type RegisterFormErrors,
+  type RegisterFormValues,
+} from "../../../shared/utils/registerValidation"
 
 function Register() {
-    const auth = useAuth()
+  const auth = useAuth();
   const navigate = useNavigate();
   const [focused, setFocused] = useState<string | null>(null);
   const [email, setEmail] = useState("");
-const [name, setName] = useState("");
-const [password, setPassword] = useState("");
-const [confirmPassword, setConfirmPassword] = useState("");
-const [phoneNumber, setPhoneNumber] = useState("");
-  const [errors, setErrors] =
-  useState<Record<string, string>>({});
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+
+  const [errors, setErrors] = useState<RegisterFormErrors>({});
+
+
+  const fieldError = (key: keyof RegisterFormValues): string | undefined =>
+    errors[key] ?? (auth?.errors as Record<string, string> | undefined)?.[key];
+
+  const clearFieldError = (...keys: (keyof RegisterFormValues)[]) => {
+    setErrors((prev) => {
+      const next = { ...prev };
+      keys.forEach((k) => delete next[k]);
+      return next;
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const values: RegisterFormValues = { name, email, phoneNumber, password, confirmPassword };
+    const found = validateRegister(values);
+
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      auth?.clearMessages?.(); 
+      return;
+    }
+
+    setErrors({});
+    try {
+      await auth.handleRegister({
+        name: name.trim(),
+        email: email.trim(),
+        phoneNumber: phoneNumber.trim(),
+        password,
+        confirmPassword,
+      });
+    } catch {
+     
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#0a0d14] flex overflow-hidden font-sans">
       {/* ── Left panel: branding ── */}
@@ -39,14 +83,9 @@ const [phoneNumber, setPhoneNumber] = useState("");
         />
 
         {/* Logo */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#2563eb] flex items-center justify-center shadow-lg shadow-blue-600/40">
-            <span className="text-white font-black text-lg tracking-tighter">M</span>
-          </div>
-          <span className="text-white font-bold text-xl tracking-wide">
-            Moto<span className="text-[#38bdf8]">cline</span>
-          </span>
-        </div>
+       <a href="/" className="relative z-10 inline-block w-fit">
+  <img src="/motocline-logo.svg" alt="Motocline" className="h-12 w-auto" />
+</a>
 
         {/* Hero copy */}
         <div className="relative z-10">
@@ -94,33 +133,27 @@ const [phoneNumber, setPhoneNumber] = useState("");
 
         <div className="relative z-10 w-full max-w-[420px]">
           {/* Mobile logo */}
-          <div className="flex items-center gap-3 mb-10 lg:hidden">
-            <div className="w-9 h-9 rounded-lg bg-[#2563eb] flex items-center justify-center">
-              <span className="text-white font-black text-base">M</span>
-            </div>
-            <span className="text-white font-bold text-lg tracking-wide">
-              Moto<span className="text-[#38bdf8]">cline</span>
-            </span>
-          </div>
+         <a href="/" className="inline-block mb-10 lg:hidden">
+  <img src="/motocline-logo.svg" alt="Motocline" className="h-10 w-auto" />
+</a>
 
           <h2 className="text-3xl font-black text-white mb-1.5 tracking-tight">Create Account</h2>
           <p className="text-slate-500 text-sm mb-8">Join us and start your journey</p>
 
           {/* Alerts */}
           {auth?.errors?.general && (
-  <div className="mb-5 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center gap-2">
-    <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-      <path
-        fillRule="evenodd"
-        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-        clipRule="evenodd"
-      />
-    </svg>
+            <div className="mb-5 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-center gap-2">
+              <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              {auth.errors.general}
+            </div>
+          )}
 
-    {auth.errors.general}
-  </div>
-)}
-          
           {auth?.success && (
             <div className="mb-5 px-4 py-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm flex items-center gap-2">
               <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -130,12 +163,8 @@ const [phoneNumber, setPhoneNumber] = useState("");
             </div>
           )}
 
-          <form onSubmit={(e)=>{e.preventDefault();if(password !== confirmPassword){
-            setErrors({ confirmPassword: "Passwords do not match" });
-           return;
-          }auth.handleRegister({
-            name,email,password,phoneNumber
-          })}} className="space-y-4">
+          {/* noValidate: the browser's own popups would hide our messages */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {/* Email */}
             <Field
               id="email"
@@ -143,20 +172,17 @@ const [phoneNumber, setPhoneNumber] = useState("");
               type="email"
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }}
               focused={focused}
               setFocused={setFocused}
+              error={fieldError("email")}
               icon={
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                 </svg>
               }
             />
-              {auth?.errors?.email && (
-  <p className="text-red-400 text-xs mt-1">
-    {auth.errors.email}
-  </p>
-)}
+
             {/* Name */}
             <Field
               id="name"
@@ -164,30 +190,28 @@ const [phoneNumber, setPhoneNumber] = useState("");
               type="text"
               placeholder="John Doe"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); clearFieldError("name"); }}
               focused={focused}
               setFocused={setFocused}
+              error={fieldError("name")}
               icon={
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               }
             />
-              {auth?.errors?.name && (
-  <p className="text-red-400 text-xs mt-1">
-    {auth.errors.name}
-  </p>
-)}
+
             {/* Phone */}
             <Field
               id="phone"
               label="Phone Number"
               type="tel"
-              placeholder="+91 555-555-5555"
+              placeholder="9876543210"
               value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
+              onChange={(e) => { setPhoneNumber(e.target.value); clearFieldError("phoneNumber"); }}
               focused={focused}
               setFocused={setFocused}
+              error={fieldError("phoneNumber")}
               icon={
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -202,20 +226,17 @@ const [phoneNumber, setPhoneNumber] = useState("");
               type="password"
               placeholder="••••••••"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); clearFieldError("password", "confirmPassword"); }}
               focused={focused}
               setFocused={setFocused}
+              error={fieldError("password")}
               icon={
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               }
             />
-{auth?.errors?.password && (
-  <p className="text-red-400 text-xs mt-1">
-    {auth.errors.password}
-  </p>
-)}
+
             {/* Confirm Password */}
             <Field
               id="confirmPassword"
@@ -223,20 +244,17 @@ const [phoneNumber, setPhoneNumber] = useState("");
               type="password"
               placeholder="••••••••"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => { setConfirmPassword(e.target.value); clearFieldError("confirmPassword"); }}
               focused={focused}
               setFocused={setFocused}
+              error={fieldError("confirmPassword")}
               icon={
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               }
             />
-{auth?.errors?.confirmPassword && (
-  <p className="text-red-400 text-xs mt-1">
-    {auth.errors.confirmPassword}
-  </p>
-)}
+
             {/* Submit */}
             <button
               type="submit"
@@ -274,7 +292,7 @@ const [phoneNumber, setPhoneNumber] = useState("");
   );
 }
 
-/* ── Reusable field component ── */
+/* ── Reusable field component (shows its own error) ── */
 interface FieldProps {
   id: string;
   label: string;
@@ -285,9 +303,10 @@ interface FieldProps {
   focused: string | null;
   setFocused: (v: string | null) => void;
   icon: React.ReactNode;
+  error?: string;
 }
 
-function Field({ id, label, type, placeholder, value, onChange, focused, setFocused, icon }: FieldProps) {
+function Field({ id, label, type, placeholder, value, onChange, focused, setFocused, icon, error }: FieldProps) {
   const isFocused = focused === id;
   return (
     <div>
@@ -297,9 +316,11 @@ function Field({ id, label, type, placeholder, value, onChange, focused, setFocu
       <div
         className={`
           flex items-center gap-3 px-4 py-3.5 rounded-xl border transition-all duration-200
-          ${isFocused
-            ? 'border-[#2563eb] bg-[#0d1528] shadow-md shadow-blue-600/20'
-            : 'border-[#1e2a45] bg-[#0f1623] hover:border-[#2a3a5c]'}
+          ${error
+            ? 'border-red-500/60 bg-[#0f1623]'
+            : isFocused
+              ? 'border-[#2563eb] bg-[#0d1528] shadow-md shadow-blue-600/20'
+              : 'border-[#1e2a45] bg-[#0f1623] hover:border-[#2a3a5c]'}
         `}
       >
         <span className={`shrink-0 transition-colors duration-200 ${isFocused ? 'text-[#38bdf8]' : 'text-slate-600'}`}>
@@ -308,18 +329,19 @@ function Field({ id, label, type, placeholder, value, onChange, focused, setFocu
         <input
           id={id}
           type={type}
-      
           value={value}
           onChange={onChange}
           placeholder={placeholder}
           onFocus={() => setFocused(id)}
           onBlur={() => setFocused(null)}
+          aria-invalid={!!error}
           className="
             flex-1 bg-transparent text-white text-sm placeholder-slate-600
             outline-none caret-[#38bdf8]
           "
         />
       </div>
+      {error && <p className="text-red-400 text-xs mt-1.5">{error}</p>}
     </div>
   );
 }

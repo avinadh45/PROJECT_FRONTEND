@@ -1,14 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 
+import type{ Notification } from "../../../shared/types/notificationTypes";
+import { useNavigate,Link } from "react-router-dom";
+
 interface NavLink {
   label: string;
   href: string;
-}
-
-interface Notification {
-  text: string;
-  time: string;
-  unread: boolean;
 }
 
 interface NavbarProps {
@@ -18,6 +15,21 @@ interface NavbarProps {
   userEmail: string;
   onLogout: () => void;
   notifications?: Notification[];
+  unreadCount?: number;
+  onMarkAsRead?: (id: string) => void;
+  onMarkAllAsRead?: () => void;
+  onNotificationClick?: (notification: Notification) => void;
+  onBellClick?: () => void;
+}
+
+function timeAgo(iso: string) {
+  const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (seconds < 60) return "Just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
 }
 
 function useScrolled(threshold = 8) {
@@ -43,12 +55,13 @@ function BellIcon() {
 }
 
 export function Navbar({
-  links,
-  userInitials,
-  userName,
-  userEmail,
-  onLogout,
+   links, userInitials, userName, userEmail, onLogout,
   notifications = [],
+  unreadCount = 0,
+  onMarkAsRead,
+  onMarkAllAsRead,
+  onNotificationClick,
+  onBellClick,
 }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -57,6 +70,7 @@ export function Navbar({
   const avatarRef = useRef<HTMLDivElement>(null);
   const scrolled = useScrolled(8);
 
+  const navigate = useNavigate()
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (notifRef.current && !notifRef.current.contains(e.target as Node))
@@ -82,17 +96,13 @@ export function Navbar({
         }`}
       >
         {/* Logo */}
-        <a href="#" className="group flex items-center gap-2 no-underline flex-shrink-0">
-          <div
-            className="w-7 h-7 rounded-[5px] flex items-center justify-center font-syne font-black text-sm text-white transition-transform duration-300 group-hover:rotate-[8deg] group-hover:scale-105"
-            style={{ background: "linear-gradient(135deg,#3b82f6,#06b6d4)" }}
-          >
-            M
-          </div>
-          <span className="font-syne font-extrabold text-[15px] text-white tracking-tight">
-            Moto<span className="text-blue-500">cline</span>
-          </span>
-        </a>
+        <Link to="/" className="flex-shrink-0">
+  <img
+    src="/motocline-logo.svg"
+    alt="Motocline"
+    className="h-9 w-auto transition-transform duration-300 hover:scale-105"
+  />
+</Link>
 
         {/* Center links */}
         <div className="hidden md:flex justify-center items-center gap-[clamp(16px,2.2vw,32px)]">
@@ -113,11 +123,11 @@ export function Navbar({
           {/* Bell */}
           <div ref={notifRef} className="relative">
             <button
-              onClick={() => { setNotifOpen((p) => !p); setAvatarOpen(false); }}
-              className="relative w-9 h-9 rounded-lg border border-white/15 bg-white/[0.05] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.1] transition-all duration-200"
-            >
+  onClick={onBellClick}
+  className="relative w-9 h-9 rounded-lg border border-white/15 bg-white/[0.05] flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.1] transition-all duration-200"
+>
               <BellIcon />
-              {notifications.some((n) => n.unread) && (
+              {unreadCount > 0  && (
                 <span className="absolute top-1.5 right-1.5 inline-flex">
                   <span className="absolute inline-flex h-[7px] w-[7px] rounded-full bg-red-500 opacity-75 animate-ping" />
                   <span className="relative inline-flex w-[7px] h-[7px] rounded-full bg-red-500 border-[1.5px] border-[rgba(7,12,28,1)]" />
@@ -129,26 +139,39 @@ export function Navbar({
               <div className="absolute right-0 top-11 w-72 bg-[#0d1428] border border-blue-500/25 rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.7)] p-4 z-50">
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-syne font-bold text-white text-[13px]">Notifications</span>
-                  <span className="text-[11px] text-blue-400 cursor-pointer hover:text-blue-300">
-                    Mark all read
-                  </span>
+                 {unreadCount > 0 && (
+  <span
+    onClick={() => onMarkAllAsRead?.()}
+    className="text-[11px] text-blue-400 cursor-pointer hover:text-blue-300"
+  >
+    Mark all read
+  </span>
+)}
                 </div>
                 {notifications.length === 0 ? (
-                  <p className="text-white/30 text-[12px] text-center py-4">No notifications</p>
-                ) : (
-                  notifications.map((n, i) => (
-                    <div
-                      key={i}
-                      className="flex gap-3 py-2.5 border-b border-white/[0.05] last:border-0 last:pb-0"
-                    >
-                      <div className={`w-[7px] h-[7px] rounded-full mt-1 flex-shrink-0 ${n.unread ? "bg-blue-500" : "bg-white/20"}`} />
-                      <div>
-                        <p className="text-[12px] text-white/75 leading-[1.5]">{n.text}</p>
-                        <p className="text-[10px] text-white/30 mt-0.5">{n.time}</p>
-                      </div>
-                    </div>
-                  ))
-                )}
+  <p className="text-white/30 text-[12px] text-center py-4">No notifications</p>
+) : (
+  <div className="max-h-80 overflow-y-auto">
+    {notifications.map((n) => (
+      <button
+        key={n.id}
+        onClick={() => {
+          if (!n.isRead) onMarkAsRead?.(n.id);
+          onNotificationClick?.(n);
+          setNotifOpen(false);
+        }}
+        className="w-full text-left flex gap-3 py-2.5 border-b border-white/[0.05] last:border-0 hover:bg-white/[0.03] transition-colors"
+      >
+        <div className={`w-[7px] h-[7px] rounded-full mt-1.5 flex-shrink-0 ${!n.isRead ? "bg-blue-500" : "bg-white/20"}`} />
+        <div>
+          <p className="text-[12px] text-white font-medium leading-[1.4]">{n.title}</p>
+          <p className="text-[12px] text-white/60 leading-[1.5]">{n.message}</p>
+          <p className="text-[10px] text-white/30 mt-0.5">{timeAgo(n.createdAt)}</p>
+        </div>
+      </button>
+    ))}
+  </div>
+)}
               </div>
             )}
           </div>
@@ -156,10 +179,10 @@ export function Navbar({
           {/* Avatar */}
           <div ref={avatarRef} className="relative">
             <button
-              onClick={() => { setAvatarOpen((p) => !p); setNotifOpen(false); }}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white text-[12px] font-bold font-syne border-2 border-blue-500/40 hover:border-blue-400/70 transition-all duration-200 hover:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
-              style={{ background: "linear-gradient(135deg,#3b82f6,#06b6d4)" }}
-            >
+  onClick={() => { setAvatarOpen((p) => !p); setNotifOpen(false); }}
+  className="w-9 h-9 rounded-full flex items-center justify-center text-white text-[12px] font-bold font-syne border-2 border-blue-500/40 hover:border-blue-400/70 transition-all duration-200 hover:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+  style={{ background: "linear-gradient(135deg,#3b82f6,#06b6d4)" }}
+>
               {userInitials}
             </button>
 

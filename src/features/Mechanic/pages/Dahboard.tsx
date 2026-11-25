@@ -183,18 +183,12 @@ useEffect(() => {
         position: "sticky", top: 0, zIndex: 100,
         animation: mounted ? "fadeSlideDown 0.5s ease" : "none",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: "linear-gradient(135deg, #22d3ee, #0891b2)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontWeight: 800, fontSize: 16, color: "#000",
-            boxShadow: "0 4px 12px rgba(34,211,238,0.35)",
-          }}>M</div>
-          <span style={{ fontWeight: 700, fontSize: 16, color: "#fff" }}>
-            Moto<span style={{ color: "#22d3ee" }}>Cline</span>
-          </span>
-        </div>
+        <img
+  src="/motocline-logo.svg"
+  alt="Motocline"
+  style={{ height: 36, width: "auto", cursor: "pointer" }}
+  onClick={() => navigate("/mechanic/dashboard")}
+/>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           {/* Notification bell */}
           <div style={{

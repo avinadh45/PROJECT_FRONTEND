@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Navbar } from "../components/Navbar";
 import { useAuth } from "../hooks/useAuth";
 import { VEHICLE_TYPES } from "../../../constants/vehicleTypes";
+import { useNotifications } from "../../../shared/hook/useNotifications";
 
 /* ─── Types ─────────────────────────────────────────────────────────────── */
 interface VehicleFormData {
@@ -347,7 +348,8 @@ function Footer() {
 /* ─── Main page ─────────────────────────────────────────────────────────── */
 export default function AddVehiclePage() {
   const navigate = useNavigate();
-  const { logoutuser,handleAddVehicle,loading:vehicleLoading,errors:vehicleErrors, } = useAuth();
+  const { logoutuser,handleAddVehicle,loading:vehicleLoading,errors:vehicleErrors,user } = useAuth();
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
   const fieldError = (key: string) => vehicleErrors[key]?.[0];
   const rcRef = useRef<HTMLInputElement>(null);
   const pucRef = useRef<HTMLInputElement>(null);
@@ -430,7 +432,18 @@ export default function AddVehiclePage() {
       </div>
 
       <div style={{ position: "relative", zIndex: 1 }}>
-        <Navbar links={navLinks} userInitials="AK" userName="Arun Kumar" userEmail="arun@email.com" notifications={[]} onLogout={logoutuser} />
+         <Navbar
+          links={navLinks}
+          userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+          userName={user?.name ?? ""}
+          userEmail={user?.email ?? ""}
+          onLogout={logoutuser}
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onMarkAsRead={markAsRead}
+          onMarkAllAsRead={markAllAsRead}
+          onBellClick={() => navigate("/notifications")}
+        />
 
         <div style={{ maxWidth: 1180, margin: "0 auto", padding: "88px 32px 60px" }}>
 

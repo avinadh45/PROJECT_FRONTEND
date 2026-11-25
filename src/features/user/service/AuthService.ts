@@ -9,6 +9,8 @@ import type{ VehicleApiResponse,VehicleListApiResponse } from "../interface/vehi
 import { API_ROUTES } from "../../../shared/api/apiRoutes";
 import type { BookingConfirmation, BookingOrderPayload, BookingOrderResult, GarageFilter, PaginatedUserBookings, RescheduleBookingPayload, UserBookingDetail, VerifyPaymentPayload } from "../interface/bookingInterface";
 import type {  ConcernDetail, ConcernSummary, UserConcernDetail, } from "../interface/concernInterface";
+import type { PublicGarage } from "../../../shared/types/garage";
+import type { BookingReviewState, CreateReviewPayload, Review, ReviewList } from "../../../shared/types/reviewTypes";
 
 export const Register = async (data: RegisterDTO): Promise<AuthResponse> => {
   const {...user} = data
@@ -170,4 +172,39 @@ export const createConcern = async(bookingId:string,issueTitle:string,descriptio
 
     const res = await axiosClient.get(API_ROUTES.USER.USER_CONCERN_DETAIL(concernId))
     return res.data.data
+  }
+
+  export const fetchGarageDetail = async( servceCenterId:string): Promise< PublicGarage> =>{
+
+    const res = await axiosClient.get(API_ROUTES.BOOKING.GARAGE_DETAIL(servceCenterId))
+    return res.data.data
+  }
+
+  export const createReview = async(bookingId:string, payload:CreateReviewPayload):Promise<Review>=>{
+
+    const res = await axiosClient.post(API_ROUTES.REVIEW.BOOKING(bookingId),payload);
+    return res.data.data 
+  }
+
+  export const fetchBookingReview = async(bookingId:string):Promise<BookingReviewState>=>{
+    
+    const res = await axiosClient.get(API_ROUTES.REVIEW.BOOKING(bookingId));
+    return res.data.data
+  }
+
+  export const fetchGarageReviews = async(serviceCenterId:string,page:number,limit:number):Promise<ReviewList>=>{
+
+    const res = await axiosClient.get(API_ROUTES.REVIEW.GARAGE(serviceCenterId,page,limit))
+    return res.data.data
+  }
+
+  export const updateReview = async( bookingId:string , payload: CreateReviewPayload): Promise<Review>=>{
+
+    const res = await axiosClient.put(API_ROUTES.REVIEW.BOOKING(bookingId),payload)
+    return res.data.data
+  }
+
+  export const deleteReview = async(bookingId:string):Promise<void>=>{
+
+    await axiosClient.delete(API_ROUTES.REVIEW.BOOKING(bookingId))
   }

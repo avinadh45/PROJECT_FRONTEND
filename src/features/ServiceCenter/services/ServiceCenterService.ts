@@ -10,6 +10,9 @@ import type {
 import type { Subscription } from "../types/subscription";
 import type { PaginatedBookings, ServiceCenterBookingDetail } from "../interface/bookingInterface";
 import type { ConcernDetail,  PaginatedConcerns } from '../interface/concernInterface';
+import type { ServiceCenterProfileDTO } from "../types/serviceCenterProfileTypes";
+import type { DashboardSummary, DashboardTrend, TodayBooking, TrendRange } from "../types/dashboardTypes";
+
 // import type { AvailabilityFormDat } from "../types/slot";
 
 export const registerServicCenter = async (
@@ -158,4 +161,43 @@ export const Getsubscription = async ()=>{
 export const responceToConcern = async(concernId:string,rejected:boolean,rejectReason?: string):Promise<ConcernDetail>=>{
   const res = await axiosClient.patch(API_ROUTES.CONCERN.RESPOND(concernId),{rejected,rejectReason})
   return res.data.data
+}
+
+export const fetchMyGarageProfile = async () :Promise<ServiceCenterProfileDTO> =>{
+
+  const res = await axiosClient.get(API_ROUTES.SERVICE_CENTER_PROFILE.GET);
+  return res.data.data 
+}
+
+export const updateGarageProfile = async(data:{garageName?: string;ownerName?:string;phone?:string; formattedAddress?:string,latitude?: number;longitude?: number;}): Promise<ServiceCenterProfileDTO> =>{
+
+  const res = await axiosClient.patch(API_ROUTES.SERVICE_CENTER_PROFILE.UPDATE,data)
+  return res.data.data 
+}
+
+export const updateGarageCoverImages = async (files:File[]):Promise<ServiceCenterProfileDTO>=>{
+
+  const formData = new FormData()
+  files.forEach((a)=> formData.append("images",a))
+  const res = await axiosClient.patch(API_ROUTES.SERVICE_CENTER_PROFILE.UPDATE_COVER_IMAGES,formData)
+  return res.data.data
+}
+
+
+export const fetchDashboardSummary = async(): Promise<DashboardSummary> =>{ 
+
+  const res = await axiosClient.get(API_ROUTES.DASHBOARD.SUMMARY)
+  return res.data.data
+}
+
+export const fetchDashboardTrend = async(range: TrendRange): Promise<DashboardTrend> =>{
+
+  const res = await axiosClient.get(API_ROUTES.DASHBOARD.TRENDS(range));
+  return res.data.data 
+}
+
+export const fetchTodayBookings = async ():Promise<TodayBooking[]>=>{
+
+  const res = await axiosClient.get(API_ROUTES.DASHBOARD.TODAY);
+  return res.data.data 
 }

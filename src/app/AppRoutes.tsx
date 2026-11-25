@@ -7,7 +7,10 @@ import AdminProtectedRoute from './AdminProtectedRoute.tsx';
 import ServiceCenterLayout from "../features/ServiceCenter/layouts/ServiceCenterLayout.tsx";
 import AdminLayout from '../features/Admin/layout/adminLayout.tsx';
 import PageLoader from '../features/user/components/PageLoader.tsx'; 
-
+import AdminWalletPageContainer from '../features/Admin/components/AdminWalletPageContainer.tsx';
+import UserNotFoundContainer from '../features/user/pages/UserNotFoundContainer.tsx';
+import ServiceCenterNotFoundContainer from '../features/ServiceCenter/pages/ServiceCenterNotFoundContainer.tsx';
+import MechanicNotFoundContainer from '../features/Mechanic/pages/MechanicNotFoundContainer.tsx';
 
 // ── User ──────────────────────────────────────────────
 const Landingpage = lazy(() => import('../features/user/pages/Landingpage.tsx'));
@@ -31,6 +34,9 @@ const ScheduleConcernVisit = lazy(()=>import('../features/user/pages/ScheduleCon
 const ConcernDetailsPage = lazy(()=> import ("../features/user/pages/ConcernDetails.tsx"))
 const BookingChatPage = lazy(()=> import("../features/user/pages/BookingChatPage.tsx"))
 const ConcernChatPage = lazy(()=> import("../features/user/pages/ConcernChatPage.tsx"))
+const NotificationPage = lazy(()=> import("../features/user/pages/NotificationsPage.tsx"))
+const GarageDetailsPage = lazy(()=> import("../features/user/pages/GarageDetailsPage.tsx"))
+
 
 // ── Service Center ────────────────────────────────────
 const ServiceCenterLogin = lazy(() => import("../features/ServiceCenter/pages/login.tsx"));
@@ -49,7 +55,9 @@ const BookingDetails = lazy(()=> import('../features/ServiceCenter/pages/Booking
 const ConcernList = lazy(()=> import('../features/ServiceCenter/pages/ConcernList.tsx'))
 const ConcernDetails = lazy(()=> import("../features/ServiceCenter/pages/ConcernDetails.tsx"))
 const ServiceCenterConcernChatPage = lazy(()=> import("../features/ServiceCenter/pages/ServiceCenterConcernChatPage.tsx"))
-
+const Profile = lazy(()=> import("../features/ServiceCenter/pages/GarageProfilePageContainer.tsx"))
+const GarageProfileEdit = lazy(()=> import("../features/ServiceCenter/pages/GarageProfileEdit.tsx"))
+const WalletPage = lazy(()=> import("../features/ServiceCenter/components/WalletContainer.tsx"))
 
 // ── Mechanic ──────────────────────────────────────────
 const MechanicLogin = lazy(() => import('../features/Mechanic/pages/login.tsx'));
@@ -69,6 +77,8 @@ const EditCategory = lazy(() => import("../features/Admin/pages/EditCategory.tsx
 const GarageVerificationPage = lazy(() => import('../features/Admin/pages/GarageVerification.tsx'));
 const VerificationDetails = lazy(() => import("../features/Admin/pages/verificationDetails"));
 const Subscription  = lazy(()=> import("../features/Admin/pages/Subscription.tsx"))
+const AdminProfilePageContainer = lazy(()=> import("../features/Admin/components/AdminProfilePageContainer.tsx"))
+
 
 
 function AppRoutes() {
@@ -82,9 +92,12 @@ function AppRoutes() {
         <Route path="/dashboard" element={<UserProtectedRoute><Dashboard /></UserProtectedRoute>} />
         <Route path='/add-vehicle' element={<UserProtectedRoute><AddVehiclePage /></UserProtectedRoute>} />
         <Route path='/my-vehicle' element={<UserProtectedRoute><VehicleList /></UserProtectedRoute>} />
-         <Route path='/my-vehicle/:id' element={<UserProtectedRoute><VehicleDetailPage /></UserProtectedRoute>} />
+        <Route path='/my-vehicle/:id' element={<UserProtectedRoute><VehicleDetailPage /></UserProtectedRoute>} />
         <Route path='/vehicle/update/:id' element={<UserProtectedRoute><EditVehiclePage /></UserProtectedRoute>} />
-        <Route path='/booking' element={<UserProtectedRoute><Booking /></UserProtectedRoute>} />
+        <Route path='/booking' element={<UserProtectedRoute><Booking /></UserProtectedRoute>}>
+        <Route path='garage/:garageId' element={<GarageDetailsPage />} />
+        
+</Route>
         <Route path = "/booking-confirmed/:bookingId" element={<UserProtectedRoute><BookingConfirmation/></UserProtectedRoute>}/>
         <Route path = "/my-bookings" element={<UserProtectedRoute><BookingHistory/></UserProtectedRoute>}/>
         <Route path = "/details/:bookingId" element={<UserProtectedRoute><UserBookingDetails/></UserProtectedRoute>}/>
@@ -94,6 +107,8 @@ function AppRoutes() {
         <Route path='/concerns/:concernId'element={<UserProtectedRoute><ConcernDetailsPage /></UserProtectedRoute>} />
         <Route path='/booking/:bookingId/chat' element={<UserProtectedRoute><BookingChatPage/></UserProtectedRoute>}/>
         <Route path='/concerns/:concernId/chat' element={<UserProtectedRoute><ConcernChatPage/></UserProtectedRoute>}/>
+        <Route path='/notifications' element={<NotificationPage/>}/>
+        <Route path='*' element={<UserNotFoundContainer/>}/>
 
 
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -106,9 +121,12 @@ function AppRoutes() {
         <Route path='/service-center/application' element={<EditRegister />} />
         <Route path="/service-center" element={<ServiceCenterProtectedRoute><ServiceCenterLayout /></ServiceCenterProtectedRoute>}>
         <Route path='/service-center/chat/:concernId' element={<ServiceCenterProtectedRoute><ServiceCenterConcernChatPage/></ServiceCenterProtectedRoute>}/ >
+        <Route path='/service-center/garage-profile/edit' element={<GarageProfileEdit/>}/>
+          <Route path='/service-center/earnings' element={<WalletPage/>}/>
 
           <Route path="dashboard" element={<ServiceCenterDashboard />} />
           <Route path="mechanic" element={<ServiceCenterMechanic />} />
+          <Route path='garage' element={<Profile/>}/>
           <Route path='bookings' element={<Bookings/>}/>
         <Route path='/service-center/bookings/:bookingId' element={<BookingDetails/>}/>
         <Route path='concern' element={<ConcernList/>}/>
@@ -116,6 +134,7 @@ function AppRoutes() {
           <Route path='service' element={<Service/>}/>
           <Route path='subscription' element={<SubscriptionPage/>}/>
           <Route path='slot' element={<Slot/>}/>
+          <Route path='*' element={<ServiceCenterNotFoundContainer/>}/>
         </Route>
 
       
@@ -123,7 +142,7 @@ function AppRoutes() {
         <Route path="/mechanic/dashboard" element={<MechanicProtectedRoute><MechanicBashboard /></MechanicProtectedRoute>} />
         <Route path='/mechanic/bookings/:bookingId' element={<MechanicProtectedRoute><MechanicBookingDetails/></MechanicProtectedRoute>}/>
         <Route path='/mechanic/bookings/:bookingId/chat' element={<MechanicProtectedRoute><MechanicChatPage/></MechanicProtectedRoute>}/>
-   
+          <Route path='/mechanic/*' element={<MechanicNotFoundContainer/>}/>
 
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>}>
@@ -131,6 +150,8 @@ function AppRoutes() {
           <Route path="users" element={<AdminUserlist />} />
           <Route path="users/:id" element={<UserDetails />} />
           <Route path="garage" element={<ServiceCenterList />} />
+          <Route path='profile' element={<AdminProfilePageContainer/>}/>
+          <Route path='earnings' element={<AdminWalletPageContainer/>}/>
           <Route path="garage/:id" element={<ServiceCenterDetails />} />
           <Route path="category" element={<CategoryPage />} />
           <Route path="category/edit/:id" element={<EditCategory />} />
@@ -144,3 +165,4 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
+

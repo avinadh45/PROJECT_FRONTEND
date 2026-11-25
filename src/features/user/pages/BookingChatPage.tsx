@@ -4,6 +4,7 @@ import { Navbar } from "../components/Navbar";
 import ChatPanel from "../../../shared/components/ChatPanel";
 import { useUserBookingDetails } from "../hooks/useMyBookings";
 import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../../../shared/hook/useNotifications";
 
 const navLinks = [
   { label: "Home", href: "/dashboard" },
@@ -17,20 +18,25 @@ export default function BookingChatPage() {
   const { bookingId } = useParams<{ bookingId: string }>();
   const navigate = useNavigate();
   const { user, logoutuser } = useAuth();
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
 
   const { data: booking, isLoading } = useUserBookingDetails(bookingId as string);
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#060a14] text-white">
-        <Navbar
-          links={navLinks}
-          userInitials="AK"
-          userName="Arun Kumar"
-          userEmail="arun@email.com"
-          notifications={[]}
-          onLogout={logoutuser}
-        />
+          <Navbar
+           links={navLinks}
+           userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+           userName={user?.name ?? ""}
+           userEmail={user?.email ?? ""}
+           onLogout={logoutuser}
+           notifications={notifications}
+           unreadCount={unreadCount}
+           onMarkAsRead={markAsRead}
+           onMarkAllAsRead={markAllAsRead}
+           onBellClick={() => navigate("/notifications")}
+         />
         <div className="p-6">Loading…</div>
       </div>
     );

@@ -62,7 +62,8 @@ export default function ServiceCenterVerification() {
     garageLicense: null,
     ownerIdProof: null,
   });
- //const [error, setError] = useState("")
+
+  const [error, setError] = useState<Record<string,string>>({})
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   //const [passwordError, setPasswordError] = useState("");
@@ -133,7 +134,8 @@ useEffect(() => {
 
     setErrors({});
     if (form.password !== form.confirmPassword) {
-      return setErrors({confirmPassword:"Password do not match"})
+       setErrors({confirmPassword:["Password do not match"]})
+       return
     }
    
   
@@ -195,39 +197,37 @@ if (form.ownerIdProof) {
 }
 
 if (!form.garageName) {
-  return setErrors({
-    garageName: "Garage name is required",
-  });
+  return setErrors({ garageName: ["Garage name is required"] });
 }
 
 if (!form.ownerName) {
   return setErrors({
-    ownerName: "Owner name is required",
+    ownerName: ["Owner name is required"],
   });
 }
 
 if (!form.email) {
   return setErrors({
-    email: "Email is required",
+    email: ["Email is required"],
   });
 }
 
 if (!form.phone) {
   return setErrors({
-    phone: "Phone number is required",
+    phone: ["Phone number is required"],
   });
 }
 
 if (!form.password) {
   return setErrors({
-    password: "Password is required",
+    password: ["Password is required"],
   });
 }
 
 if (form.password.length < 6) {
   return setErrors({
     password:
-      "Password must be at least 6 characters",
+      ["Password must be at least 6 characters"],
   });
 }
 
@@ -236,28 +236,28 @@ if (
 ) {
   return setErrors({
     confirmPassword:
-      "Passwords do not match",
+     [ "Passwords do not match"],
   });
 }
 
 if (!form.location) {
   return setErrors({
     location:
-      "Please select location",
+      ["Please select location"],
   });
 }
 
 if (!form.garageLicense) {
   return setErrors({
     garageLicense:
-      "Garage license required",
+     [ "Garage license required"],
   });
 }
 
 if (!form.ownerIdProof) {
   return setErrors({
     ownerIdProof:
-      "Owner ID proof required",
+      ["Owner ID proof required"],
   });
 }
 const response =
@@ -339,24 +339,9 @@ navigate(
           {/* Top: brand + tagline */}
           <div>
             {/* Logo */}
-            <div className="flex items-center gap-2.5 mb-12">
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{
-                  background: "linear-gradient(135deg, rgba(6,182,212,0.2), rgba(37,99,235,0.15))",
-                  border: "1px solid rgba(6,182,212,0.3)",
-                }}
-              >
-                <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <span className="text-white text-lg font-bold tracking-tight">
-                Moto<span className="text-cyan-400">Cline</span>
-              </span>
-            </div>
-
+            <div className="mb-12">
+  <img src="/motocline-logo.svg" alt="Motocline" className="h-11 w-auto" />
+</div>
             {/* Headline */}
             <h2 className="text-white text-3xl font-bold tracking-tight leading-snug mb-4">
               Partner with<br />
@@ -419,15 +404,9 @@ navigate(
           <div className="w-full max-w-xl mx-auto px-6 lg:px-10 py-10">
 
             {/* Mobile-only brand header */}
-            <div className="flex items-center gap-2 mb-6 lg:hidden">
-              <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span className="text-white text-base font-bold tracking-tight">
-                Moto<span className="text-cyan-400">Cline</span>
-              </span>
-            </div>
+           <div className="mb-6 lg:hidden">
+  <img src="/motocline-logo.svg" alt="Motocline" className="h-10 w-auto" />
+</div>
 
             {/* Page title */}
             <div className="mb-8">

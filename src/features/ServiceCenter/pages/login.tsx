@@ -12,18 +12,7 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const BoltIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-    <path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z"
-      fill="url(#bolt)" stroke="url(#bolt)" strokeWidth="0.5" strokeLinejoin="round"/>
-    <defs>
-      <linearGradient id="bolt" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#3b82f6"/>
-        <stop offset="1" stopColor="#06b6d4"/>
-      </linearGradient>
-    </defs>
-  </svg>
-);
+
 
 const MailIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -387,17 +376,9 @@ export default function ServiceCenterLogin({
           <div className="scl-brand-orb" style={{ width: 260, height: 260, top: -60, left: -60, background: "rgba(29,78,216,0.35)" }} />
           <div className="scl-brand-orb" style={{ width: 220, height: 220, bottom: -40, right: -40, background: "rgba(6,182,212,0.22)", animationDelay: "3s" }} />
 
-          <div className="flex items-center gap-2.5" style={{ position: "relative", zIndex: 1 }}>
-            <div
-              className="w-9 h-9 rounded-[9px] flex items-center justify-center flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,rgba(59,130,246,.18),rgba(6,182,212,.1))", border: "1px solid rgba(59,130,246,.35)" }}
-            >
-              <BoltIcon />
-            </div>
-            <span className="text-white text-[21px] tracking-[-0.3px]" style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800 }}>
-              Moto<span style={{ color: "#06b6d4" }}>Cline</span>
-            </span>
-          </div>
+          <div style={{ position: "relative", zIndex: 1 }}>
+  <img src="/motocline-logo.svg" alt="Motocline" className="h-12 w-auto" />
+</div>
 
           <div className="scl-visual-wrap" style={{ position: "relative", zIndex: 1 }}>
             <div className="scl-illustration-float"><GarageLineArt /></div>
@@ -418,17 +399,9 @@ export default function ServiceCenterLogin({
           <div className="scl-form-wrap">
 
             {/* Mobile-only compact logo */}
-            <div className="flex lg:hidden items-center gap-2.5 justify-center mb-8">
-              <div
-                className="w-8 h-8 rounded-[8px] flex items-center justify-center flex-shrink-0"
-                style={{ background: "linear-gradient(135deg,rgba(59,130,246,.18),rgba(6,182,212,.1))", border: "1px solid rgba(59,130,246,.35)" }}
-              >
-                <BoltIcon />
-              </div>
-              <span className="text-white text-[19px] tracking-[-0.3px]" style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800 }}>
-                Moto<span style={{ color: "#06b6d4" }}>Cline</span>
-              </span>
-            </div>
+            <div className="flex lg:hidden justify-center mb-8">
+  <img src="/motocline-logo.svg" alt="Motocline" className="h-10 w-auto" />
+</div>
 
             <h1 className="text-white" style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: "22px", letterSpacing: "-0.3px" }}>
               Welcome back

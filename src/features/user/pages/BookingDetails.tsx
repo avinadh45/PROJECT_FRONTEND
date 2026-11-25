@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Check,
@@ -22,10 +22,14 @@ import { Navbar } from "../components/Navbar";
 import { useUserBookingDetails } from "../hooks/useMyBookings";
 import type { UserBookingDetail } from "../interface/bookingInterface";
 import PickUpMapView from "../../../shared/components/PickUpMapView";
-import { useAuth } from "../hooks/useAuth";
+// import { useAuth } from "../hooks/useAuth";
+import { useAuth } from "../context/AuthContext";
+import ReviewSection from "../components/ReviewSection";
 import { cancelBooking } from "../service/AuthService";
-
+import { useNotifications } from "../../../shared/hook/useNotifications";
 import { useQueryClient } from "@tanstack/react-query";
+import type { Invoice } from "../../../shared/types/invoiceTypes";
+import { createInvoicePaymentOrder, fetchUserInvoice, verifyInvoicePayment } from "../../../shared/service/invoiceService";
 
 const navLinks = [
   { label: "Home", href: "/dashboard" },
@@ -559,9 +563,6 @@ function SummarySidebar({
       <Card>
         <SectionTitle>Actions</SectionTitle>
 
-        {/* Chat is available regardless of booking status — even after
-            completion or cancellation, a customer may still need to
-            reach the garage (e.g. to ask about a refund or a follow-up). */}
         <button
           onClick={onChat}
           className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 py-2.5 text-sm font-semibold text-white/80 transition-colors hover:bg-white/5"
@@ -643,10 +644,11 @@ function ActionButtons({
 export default function BookingDetailsPage() {
   const { bookingId } = useParams<{ bookingId: string }>();
   const navigate = useNavigate();
-  const { logoutuser } = useAuth();
+  const { logoutuser ,user} = useAuth();
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
   const queryclient = useQueryClient();
   const { data: booking, isLoading, isError } = useUserBookingDetails(bookingId as string);
-
+  const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [isCancelModalOpen, setCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
@@ -677,17 +679,51 @@ export default function BookingDetailsPage() {
   const handleBookAgain = () => {
     if (booking) navigate(`/book?vehicle=${booking.vehicleRegistrationNumber}`);
   };
+   useEffect(()=>{
+  
+      if(booking?.status === "completed"){
+        fetchUserInvoice(bookingId!).then(setInvoice).catch(()=> setInvoice(null))
+      }
+    },[booking?.status,bookingId])
+  
+    const handlePay = async ()=>{
+      if(!invoice) return;
+      const order = await createInvoicePaymentOrder(invoice.id)
+  
+      const options = { 
+  
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount*100,
+        currency: order.currency,
+        order_id:order.orderId,
+        handler: async(response:any) =>{
+          const update = await verifyInvoicePayment(
+            invoice.id,
+            response.razorpay_order_id,
+            response.razorpay_payment_id,
+            response.razorpay_signature,
+          )
+          setInvoice(update)
+        }
+      }
+      const rzp = new ( window as any ).Razorpay(options)
+      rzp.open()
+    }
 
   return (
     <div className="min-h-screen bg-[#060a14]">
-      <Navbar
-        links={navLinks}
-        userInitials="AK"
-        userName="Arun Kumar"
-        userEmail="arun@email.com"
-        notifications={[]}
-        onLogout={logoutuser}
-      />
+        <Navbar
+         links={navLinks}
+         userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+         userName={user?.name ?? ""}
+         userEmail={user?.email ?? ""}
+         onLogout={logoutuser}
+         notifications={notifications}
+         unreadCount={unreadCount}
+         onMarkAsRead={markAsRead}
+         onMarkAllAsRead={markAllAsRead}
+         onBellClick={() => navigate("/notifications")}
+       />
 
      
       <main className="mx-auto max-w-6xl px-4 pb-12 pt-24 sm:px-6 lg:px-8">
@@ -766,7 +802,34 @@ export default function BookingDetailsPage() {
     )}
   </div>
 </Card>
+{invoice && invoice.paymentStatus !== "paid" && (
+                  <Card>
+                    <SectionTitle>Invoice</SectionTitle>
 
+                    <div className="space-y-1">
+                      {invoice.items.map((item, i) => (
+                        <div key={i} className="flex justify-between py-1 text-sm text-white/70">
+                          <span>{item.description}</span>
+                          <span>₹{(item.cost * item.quantity).toLocaleString("en-IN")}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-3 flex justify-between border-t border-white/10 pt-3 font-bold text-white">
+                      <span>Balance due</span>
+                      <span>₹{invoice.balanceDue.toLocaleString("en-IN")}</span>
+                    </div>
+
+                    <button
+                      onClick={handlePay}
+                      className="mt-4 w-full rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                    >
+                      Pay ₹{invoice.balanceDue.toLocaleString("en-IN")}
+                    </button>
+                  </Card>
+                )}
+                { booking.status === "completed" && <ReviewSection bookingId={booking.id}/>}
+                
                 <JobCardSection job={booking.job} />
 
                 {booking.status === "completed" && <CompletionProofSection proof={booking.proof} />}

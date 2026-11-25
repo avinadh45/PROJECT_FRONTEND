@@ -11,8 +11,9 @@ import {
 } from "lucide-react";
 import { useMyBookings } from "../hooks/useMyBookings";
 import { Navbar } from "../components/Navbar";
-
-import { useAuth } from "../hooks/useAuth";
+import { useNotifications } from "../../../shared/hook/useNotifications";
+// import { useAuth } from "../hooks/useAuth";
+import { useAuth } from "../context/AuthContext";
 
 const PAGE_SIZE = 8;
 // how many numbered page buttons to show before collapsing into "..."
@@ -97,13 +98,14 @@ function InfoItem({
 
 export default function BookingHistoryPage() {
   const navigate = useNavigate();
-  //const [isCancelling, setIsCancelling] = useState(false);
+  const {user,logoutuser} = useAuth()
+  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string | undefined>(
     undefined,
   );
   const [search, setSearch] = useState("");
-  const { logoutuser } = useAuth();
+ // const { logoutuser } = useAuth();
   const { data, isLoading } = useMyBookings(
     page,
     PAGE_SIZE,
@@ -130,14 +132,18 @@ export default function BookingHistoryPage() {
 
   return (
     <div className="min-h-screen w-full" style={{ background: "#060a14" }}>
-      <Navbar
-        links={navLinks}
-        userInitials="AK"
-        userName="Arun Kumar"
-        userEmail="arun@email.com"
-        notifications={[]}
-        onLogout={logoutuser}
-      />
+       <Navbar
+  links={navLinks}
+  userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+  userName={user?.name ?? ""}
+  userEmail={user?.email ?? ""}
+  onLogout={logoutuser}
+  notifications={notifications}
+  unreadCount={unreadCount}
+  onMarkAsRead={markAsRead}
+  onMarkAllAsRead={markAllAsRead}
+  onBellClick={() => navigate("/notifications")}
+/>
 
       <div className="mx-auto max-w-5xl px-6 py-8">
         <h1

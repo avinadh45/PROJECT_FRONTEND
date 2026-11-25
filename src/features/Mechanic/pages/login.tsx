@@ -1,6 +1,4 @@
-// MechanicLogin.tsx
-// Matches reference: dark #0d1117 bg, centered card, cyan #06b6d4 accent
-// Stack: React + TypeScript + Tailwind + inline styles for custom tokens
+
 
 import React, { useState, useEffect } from "react";
 //import { useMechanicAuth } from '../hooks/useMechanicAuth';
@@ -56,17 +54,17 @@ const HelpIcon = () => (
   </svg>
 );
 
-const BoltIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-    <path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z"
-      fill="url(#bolt)" stroke="url(#bolt)" strokeWidth="0.5" strokeLinejoin="round"/>
-    <defs>
-      <linearGradient id="bolt" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#3b82f6"/><stop offset="1" stopColor="#06b6d4"/>
-      </linearGradient>
-    </defs>
-  </svg>
-);
+// const BoltIcon = () => (
+//   <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+//     <path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z"
+//       fill="url(#bolt)" stroke="url(#bolt)" strokeWidth="0.5" strokeLinejoin="round"/>
+//     <defs>
+//       <linearGradient id="bolt" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+//         <stop stopColor="#3b82f6"/><stop offset="1" stopColor="#06b6d4"/>
+//       </linearGradient>
+//     </defs>
+//   </svg>
+// );
 
 const ShieldIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
@@ -201,26 +199,9 @@ export default function MechanicLogin() {
           }}
         >
           {/* Logo */}
-          <div className="flex items-center gap-2">
-            <div
-              className="flex items-center justify-center rounded-lg"
-              style={{
-                width: "28px", height: "28px",
-                background: "linear-gradient(135deg,rgba(59,130,246,0.2),rgba(6,182,212,0.12))",
-                border: "1px solid rgba(59,130,246,0.3)",
-              }}
-            >
-              <BoltIcon />
-            </div>
-            <span
-              className="text-white font-extrabold text-[15px] tracking-tight"
-              style={{ fontFamily: "'Syne',sans-serif", letterSpacing: "-0.3px" }}
-            >
-              Moto<span style={{ color: "#06b6d4" }}>cline</span>
-            </span>
-          </div>
+          <img src="/motocline-logo.svg" alt="Motocline" className="h-8 w-auto" />
 
-          {/* Help */}
+          
           <button
             style={{
               width: "32px", height: "32px", borderRadius: "8px",

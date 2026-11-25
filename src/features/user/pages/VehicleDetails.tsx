@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Navbar } from "../components/Navbar";
 import { useAuth } from "../hooks/useAuth";
 import { useVehicle } from "../hooks/useVehicle";
-
+import { useNotifications } from "../../../shared/hook/useNotifications";
 const navLinks = [
   { label: "Home", href: "/dashboard" },
   { label: "Add Vehicle", href: "/add-vehicle" },
@@ -129,8 +129,9 @@ function DetailSkeleton() {
 export default function VehicleDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { logoutuser } = useAuth();
- 
+  const { logoutuser,user } = useAuth();
+  
+  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
   const { vehicle,fetchVehicleById,loading } = useVehicle()
 
 
@@ -174,7 +175,18 @@ export default function VehicleDetailPage() {
       </div>
 
       <div className="relative z-10">
-        <Navbar links={navLinks} userInitials="AK" userName="Arun Kumar" userEmail="arun@email.com" notifications={[]} onLogout={logoutuser} />
+           <Navbar
+            links={navLinks}
+            userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+            userName={user?.name ?? ""}
+            userEmail={user?.email ?? ""}
+            onLogout={logoutuser}
+            notifications={notifications}
+            unreadCount={unreadCount}
+            onMarkAsRead={markAsRead}
+            onMarkAllAsRead={markAllAsRead}
+            onBellClick={() => navigate("/notifications")}
+          />
 
         <div className="max-w-[1180px] mx-auto px-8 pt-[88px] pb-16">
           <div className="flex items-center gap-1.5 text-[11.5px] text-[#4e6077] mb-5">

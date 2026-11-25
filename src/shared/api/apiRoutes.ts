@@ -18,7 +18,8 @@ export const API_ROUTES = {
     BOOKING_DETAILS:(bookingId:string)=>`/details/${bookingId}`,
     CANCEL:(bookingId:string)=>`/booking/${bookingId}/cancel`,
     RESCHEDULE:(bookingId:string)=>`/booking/${bookingId}/reschedule`,
-    USER_CONCERN_DETAIL:(concernId:string)=> `/concern/${concernId}`
+    USER_CONCERN_DETAIL:(concernId:string)=> `/concern/${concernId}`,
+   
   },
   SERVICE_CENTER: {
     REGISTER: "/service-center/register",
@@ -67,6 +68,7 @@ export const API_ROUTES = {
   ADMIN: {
     LOGIN: "/admin/login",
     LOGOUT: "/admin/logout",
+    ADMIN_PROFILE:"/admin/profile",
     USER_LIST: (page: number, limit: number , search:string = "") =>
       `/admin/userList?page=${page}&limit=${limit}&search=${search}`,
 
@@ -141,7 +143,7 @@ export const API_ROUTES = {
     CREATE_ORDER:"/booking/create-order",
     VERIFY_PAYMENT:"/booking/verify-payment",
     GET_BY_ID:(bookingId:string)=> `/booking/${bookingId}`,
-    
+     GARAGE_DETAIL:(serviceCenterId: string)=>`/booking/garages/${serviceCenterId}`
   },
   CONCERN:{
     CREATE:`/concern/create-concern`,
@@ -157,5 +159,46 @@ export const API_ROUTES = {
 
   CHAT:{
     _CHAT:(conversationId:string)=>`/chat/${conversationId}/messages`
+  },
+  NOTIFICATION:{
+    NOTIFI:(page:number,limit:number)=>{
+      const params = new URLSearchParams({page:String(page),limit:String(limit)})
+      return `/notification?${params.toString()}`;
+    },
+    UNREAD_COUNT:`/notification/unread-count`,
+    MARK_AS_READ:(id:string)=>`/notification/${id}/read`,
+    MARKALLASREAD:`/notification/mark-all-read`
+  },
+  INVOICE:{
+    CENERATE:(bookingId:string)=> `/invoice/generate/${bookingId}`,
+    SERVICE_CENTER_DETAIL:(bookingId:string)=> `/invoice/service-center/${bookingId}`,
+    USER_DETAIL:(bookingId:string)=> `/invoice/${bookingId}`,
+    CREATE_PAYMENT:(invoiceId:string)=>`/invoice/${invoiceId}/pay`,
+    VERIFY_PAYMENT:(invoiceId:string)=>`/invoice/${invoiceId}/verify-payment`
+  },
+  SERVICE_CENTER_PROFILE:{
+    GET: `/service-center/profiles`,
+    UPDATE: `/service-center/garage-profile/edit`,
+    UPDATE_COVER_IMAGES: `/service-center/garage-profile/images`,
+  },
+  REVIEW:{
+    BOOKING:(bookingId:string) => `/review/booking/${bookingId}`,
+    GARAGE:(serviceCenterId:string, page:number,limit:number)=>`/review/garage/${serviceCenterId}?page=${page}$limit=${limit}`
+  },
+  DASHBOARD:{
+    SUMMARY:`/service-center/dashboard/summary`,
+    TRENDS: ( range:"week"| "month")=> `/service-center/dashboard/trends?range=${range}`,
+    TODAY:`/service-center/dashboard/today`
+  },
+  ADMIN_DASHBOARD:{
+    ATTENTION:`/admin/dashboard/attention`,
+    SUMMARY:"/admin/dashboard/summary",
+    TRENDS: (range:"week" | "month") => `/admin/dashboard/trends?range=${range}`,
+    VERIFICATION:`/admin/dashboard/verification`
+  },
+  WALLET:{
+    SERVICE_CENTER:"/service-center/wallet",
+    ADMIN:"/admin/wallet"
   }
+
 };

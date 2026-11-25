@@ -67,17 +67,7 @@ const EarningsIcon = () => (
     <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
   </svg>
 );
-const BoltIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-    <path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z"
-      fill="url(#sb)" stroke="url(#sb)" strokeWidth="0.5" strokeLinejoin="round"/>
-    <defs>
-      <linearGradient id="sb" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#3b82f6"/><stop offset="1" stopColor="#06b6d4"/>
-      </linearGradient>
-    </defs>
-  </svg>
-);
+
 
 const LogoutIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -139,24 +129,11 @@ export default function Sidebar({
           flexShrink: 0,
         }}
       >
-        <div
-          className="flex items-center justify-center rounded-lg flex-shrink-0"
-          style={{
-            width: "32px", height: "32px",
-            background: "linear-gradient(135deg,rgba(59,130,246,0.2),rgba(6,182,212,0.1))",
-            border: "1px solid rgba(59,130,246,0.35)",
-          }}
-        >
-          <BoltIcon />
-        </div>
-        {!collapsed && (
-          <span
-            className="text-white font-extrabold tracking-tight text-[15px] whitespace-nowrap"
-            style={{ fontFamily: "'Syne', sans-serif" }}
-          >
-            Moto<span style={{ color: "#06b6d4" }}>cline</span>
-          </span>
-        )}
+       {collapsed ? (
+  <img src="/motocline-icon.svg" alt="Motocline" className="h-8 w-8 flex-shrink-0" />
+) : (
+  <img src="/motocline-logo.svg" alt="Motocline" className="h-8 w-auto flex-shrink-0" />
+)}
 
         {/* Collapse toggle */}
         <button

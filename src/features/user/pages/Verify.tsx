@@ -1,32 +1,4 @@
-// function Verify({ auth }: any) {
-//   return (
-//     <div className="auth-container">
-//       <h2>Verify Email</h2>
-//       <p className="subtitle">Enter the code sent to your email</p>
 
-//       {auth.error && <div className="error-msg">{auth.error}</div>}
-//       {auth.success && <div className="success-msg">{auth.success}</div>}
-
-//       <form onSubmit={auth.handleVerify}>
-//         <div className="input-group">
-//           <label>Email</label>
-//           <input type="email" required value={auth.email} onChange={e => auth.setEmail(e.target.value)} placeholder="you@example.com" readOnly />
-//         </div>
-//         <div className="input-group">
-//           <label>OTP Code</label>
-//           <input type="text" required value={auth.otp} onChange={e => auth.setOtp(e.target.value)} placeholder="123456" />
-//         </div>
-//         <button type="submit" className="primary">Verify OTP</button>
-//       </form>
-//     </div>
-//   );
-// }
-// export default Verify;
-
-
-// OTPVerification.tsx
-// Matches Motocline login page design — same dark navy, Syne + DM Sans, blue brand accent
-// Drop into the same Vite + React + TypeScript + Tailwind project
 
 import { useState, useRef, useEffect } from "react";
 // import { useNavigate } from "react-router-dom";

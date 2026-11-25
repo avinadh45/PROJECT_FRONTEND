@@ -1,6 +1,6 @@
 import {  useQuery } from "@tanstack/react-query";
 import type{ GarageFilter } from "../interface/bookingInterface";
-import { fetchGarages } from "../service/AuthService";
+import { fetchGarageDetail, fetchGarages } from "../service/AuthService";
 
 
 
@@ -12,3 +12,13 @@ export const useGarage = (filter:GarageFilter | null)=>{
         enabled: !!filter
     })
 }   
+
+export const useGarageDetail = (serviceCenterId: string | null)=>{
+
+ return   useQuery({
+        queryKey: ["garage-detail", serviceCenterId],
+        queryFn: ()=> fetchGarageDetail(serviceCenterId!),
+        enabled: !!serviceCenterId,
+        staleTime: 5 * 60 * 1000,
+    })
+}

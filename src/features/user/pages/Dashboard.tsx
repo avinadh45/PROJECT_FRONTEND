@@ -1,8 +1,11 @@
 
 
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "../hooks/useAuth";
+// import { useAuth } from "../hooks/useAuth";
+import { useAuth } from "../context/AuthContext";
  import { Navbar } from "../components/Navbar";
+ import { useNotifications } from "../../../shared/hook/useNotifications";
+import { useNavigate } from "react-router-dom";
 // ─── Motion & utility hooks ─────────────────────────────────────────────────
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -899,18 +902,24 @@ const navLinks = [
 ];
 
 export default function Dashboard() {
-  const { logoutuser} = useAuth()
+  const { logoutuser,user} = useAuth()
+  const navigate = useNavigate()
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
   return (
     <div className="font-dm bg-[#060a14]">
       <GlobalStyles />
-      <Navbar
-  links={navLinks}
-  userInitials="AK"
-  userName="Arun Kumar"
-  userEmail="arun@email.com"
-  notifications={[]}
-  onLogout={logoutuser}
-/>
+         <Navbar
+          links={navLinks}
+          userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+          userName={user?.name ?? ""}
+          userEmail={user?.email ?? ""}
+          onLogout={logoutuser}
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onMarkAsRead={markAsRead}
+          onMarkAllAsRead={markAllAsRead}
+          onBellClick={() => navigate("/notifications")}
+        />
       <Hero />
       <Intelligence />
       <Process />

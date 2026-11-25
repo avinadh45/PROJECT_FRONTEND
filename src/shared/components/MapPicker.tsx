@@ -7,6 +7,7 @@ type Props = {
     type: string;
     coordinates: number[];
   }) => void;
+  initialPosition?: { lat: number; lng: number } | null;
 };
 
 function LocationMarker({ setCoordinates }: Props) {

@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "../components/Navbar";
 import ChatPanel from "../../../shared/components/ChatPanel";
-
+import { useNotifications } from "../../../shared/hook/useNotifications";
 import { useUserConcernDetails } from "../queries/useConcern";
 import { useAuth } from "../context/AuthContext";
 
@@ -18,20 +18,26 @@ export default function BookingChatPage() {
   const { concernId } = useParams<{ concernId: string }>();
   const navigate = useNavigate();
   const { user, logoutuser } = useAuth();
-
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
   const { data: concern, isLoading } = useUserConcernDetails(concernId as string);
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#060a14] text-white">
-        <Navbar
-          links={navLinks}
-          userInitials="AK"
-          userName="Arun Kumar"
-          userEmail="arun@email.com"
-          notifications={[]}
-          onLogout={logoutuser}
-        />
+           <Navbar
+  links={navLinks}
+  userInitials="AK"
+  userName="Arun Kumar"
+  userEmail="arun@email.com"
+  onLogout={logoutuser}
+  notifications={notifications}
+  unreadCount={unreadCount}
+  onMarkAsRead={markAsRead}
+  onMarkAllAsRead={markAllAsRead}
+  onNotificationClick={(n) =>
+    navigate(n.referenceType === "booking" ? `/bookings/${n.referenceId}` : `/concerns/${n.referenceId}`)
+  }
+/>
         <div className="p-6">Loading…</div>
       </div>
     );
@@ -39,14 +45,18 @@ export default function BookingChatPage() {
   if (!concern) {
     return (
       <div className="min-h-screen bg-[#060a14] text-white">
-        <Navbar
-          links={navLinks}
-          userInitials="AK"
-          userName="Arun Kumar"
-          userEmail="arun@email.com"
-          notifications={[]}
-          onLogout={logoutuser}
-        />
+ <Navbar
+  links={navLinks}
+  userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+  userName={user?.name ?? ""}
+  userEmail={user?.email ?? ""}
+  onLogout={logoutuser}
+  notifications={notifications}
+  unreadCount={unreadCount}
+  onMarkAsRead={markAsRead}
+  onMarkAllAsRead={markAllAsRead}
+  onBellClick={() => navigate("/notifications")}
+/>
         <div className="p-6">Booking not found.</div>
       </div>
     );

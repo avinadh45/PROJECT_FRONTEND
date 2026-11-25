@@ -11,6 +11,7 @@ import {
 import { useUserConcernDetails } from "../queries/useConcern";
 import { Navbar } from "../components/Navbar";
 import { useAuth } from "../hooks/useAuth";
+import { useNotifications } from "../../../shared/hook/useNotifications";
 
 const navLinks = [
   { label: "Home", href: "/dashboard" },
@@ -42,17 +43,23 @@ function StatusPill({ status }: { status: ConcernStatus }) {
 }
 
 function PageShell({ children }: { children: React.ReactNode }) {
-  const { logoutuser } = useAuth();
+  const { logoutuser,user } = useAuth();
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
+   const navigate = useNavigate()
   return (
     <div className="min-h-screen w-full pb-16" style={{ background: "#060a14" }}>
-      <Navbar
-        links={navLinks}
-        userInitials="AK"
-        userName="Arun Kumar"
-        userEmail="arun@email.com"
-        notifications={[]}
-        onLogout={logoutuser}
-      />
+        <Navbar
+         links={navLinks}
+         userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+         userName={user?.name ?? ""}
+         userEmail={user?.email ?? ""}
+         onLogout={logoutuser}
+         notifications={notifications}
+         unreadCount={unreadCount}
+         onMarkAsRead={markAsRead}
+         onMarkAllAsRead={markAllAsRead}
+         onBellClick={() => navigate("/notifications")}
+       />
       <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6 lg:px-8">{children}</div>
     </div>
   );

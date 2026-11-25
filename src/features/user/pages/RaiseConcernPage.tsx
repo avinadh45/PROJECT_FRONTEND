@@ -5,6 +5,7 @@ import { useUserBookingDetails } from "../hooks/useMyBookings";
 import { createConcern } from "../service/AuthService";
 import { Navbar } from "../components/Navbar";
 import { useAuth } from "../hooks/useAuth";
+import { useNotifications } from "../../../shared/hook/useNotifications";
 
 const navLinks = [
   { label: "Home", href: "/dashboard" },
@@ -18,7 +19,8 @@ export default function RaiseConcernPage() {
   const { bookingId } = useParams<{ bookingId: string }>();
   const navigate = useNavigate();
   const { data: booking, isLoading: isLoadingBooking } = useUserBookingDetails(bookingId!);
-  const { logoutuser } = useAuth();
+  const { logoutuser,user } = useAuth();
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
 
   const [issueTitle, setIssueTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -56,14 +58,18 @@ export default function RaiseConcernPage() {
   if (isLoadingBooking) {
     return (
       <div className="min-h-screen" style={{ background: "#060a14" }}>
-        <Navbar
-          links={navLinks}
-          userInitials="AK"
-          userName="Arun Kumar"
-          userEmail="arun@email.com"
-          notifications={[]}
-          onLogout={logoutuser}
-        />
+           <Navbar
+            links={navLinks}
+            userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+            userName={user?.name ?? ""}
+            userEmail={user?.email ?? ""}
+            onLogout={logoutuser}
+            notifications={notifications}
+            unreadCount={unreadCount}
+            onMarkAsRead={markAsRead}
+            onMarkAllAsRead={markAllAsRead}
+            onBellClick={() => navigate("/notifications")}
+          />
         <div className="flex h-[60vh] items-center justify-center text-sm text-slate-500">Loading…</div>
       </div>
     );

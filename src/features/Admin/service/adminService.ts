@@ -13,6 +13,8 @@ import type {
   SubscriptionUpdatePayload
 } from "../interface/adminInterface";
 import { API_ROUTES } from "../../../shared/api/apiRoutes";
+import type { AdminAttention } from "../../../shared/types/adminDashboard";
+import type { AdminProfile, AdminSummary, AdminTrends, AdminVerification, TrendRange } from "../types/adminDashboard";
 
 export const adminLogin = async (
   data: AdminLoginDTO,
@@ -141,4 +143,36 @@ export const UpdateSubscription = async(id:string,data:SubscriptionUpdatePayload
 export const DeleteSubscription = async(id:string):Promise<void>=>{
 
   return await axiosClient.delete(API_ROUTES.SUBSCRIPTION.DELETE_SUBSCRIPTION(id))
+}
+
+export const getAdminAttention = async(): Promise<AdminAttention> =>{
+
+  const res = await axiosClient.get(API_ROUTES.ADMIN_DASHBOARD.ATTENTION)
+  return res.data.data
+}
+
+export const getAdminSummary = async(): Promise<AdminSummary> =>{
+
+  const res = await axiosClient.get(API_ROUTES.ADMIN_DASHBOARD.SUMMARY)
+  return res.data.data
+
+} 
+
+export const getAdminTrends = async(range:TrendRange): Promise<AdminTrends>=> {
+
+  const res = await axiosClient.get(API_ROUTES.ADMIN_DASHBOARD.TRENDS(range)) 
+  return res.data.data
+}
+
+export const getAdminVerification = async(): Promise<AdminVerification> =>{
+
+  const res = await axiosClient.get(API_ROUTES.ADMIN_DASHBOARD.VERIFICATION)
+  return res.data.data 
+}
+
+
+export const getAdminProfile = async():Promise<AdminProfile>=>{ 
+
+  const res = await axiosClient.get(API_ROUTES.ADMIN.ADMIN_PROFILE);
+  return res.data.data
 }

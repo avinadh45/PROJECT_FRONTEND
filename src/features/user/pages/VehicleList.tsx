@@ -4,6 +4,7 @@ import { Navbar } from "../components/Navbar";
 import { useAuth } from "../hooks/useAuth";
 import type { VehicleResponse } from "../interface/vehicleIntraface";
 import { useVehicle } from "../hooks/useVehicle"
+import { useNotifications } from "../../../shared/hook/useNotifications";
 
 const navLinks = [
   { label: "Home", href: "/dashboard" },
@@ -161,7 +162,8 @@ function Footer() {
 export default function MyVehiclesPage() {
   const navigate = useNavigate();
   const { fetchVehicleById } = useVehicle() 
-  const { logoutuser, vehicles, fetchVehicle } = useAuth();
+  const { logoutuser, vehicles, fetchVehicle,user } = useAuth();
+   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(!!user)
 
   useEffect(() => {
     fetchVehicle();
@@ -178,7 +180,18 @@ export default function MyVehiclesPage() {
       </div>
 
       <div className="relative z-10">
-        <Navbar links={navLinks} userInitials="AK" userName="Arun Kumar" userEmail="arun@email.com" notifications={[]} onLogout={logoutuser} />
+           <Navbar
+            links={navLinks}
+            userInitials={user?.name?.slice(0, 2).toUpperCase() ?? "?"}
+            userName={user?.name ?? ""}
+            userEmail={user?.email ?? ""}
+            onLogout={logoutuser}
+            notifications={notifications}
+            unreadCount={unreadCount}
+            onMarkAsRead={markAsRead}
+            onMarkAllAsRead={markAllAsRead}
+            onBellClick={() => navigate("/notifications")}
+          />
 
         <div className="max-w-[1180px] mx-auto px-8 pt-[88px] pb-16">
         <div className="flex items-end justify-between flex-wrap gap-4 mb-8">
