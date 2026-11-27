@@ -94,7 +94,8 @@ export default function ResetPassword() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") ?? "";
-const { handleResetPassword, loading, error } = useServiceCenterAuth();
+const { handleResetPassword, loading, errors } = useServiceCenterAuth();
+const error = errors?.general;
   const [newPass,     setNewPass]     = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [showNew,     setShowNew]     = useState(false);

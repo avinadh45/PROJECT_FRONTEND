@@ -42,6 +42,7 @@ const PAGE_META: Record<PageKey, { title: string; desc: string; color: string; i
     color: "#f59e0b",
     icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>,
   },
+  subscription: { title: "Subscription", desc: "Manage your plan", color: "#06b6d4", icon: null },
 };
 
 export default function PlaceholderPage({ page }: PlaceholderPageProps) {

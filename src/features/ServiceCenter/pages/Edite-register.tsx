@@ -164,9 +164,9 @@ services: serviceCenter.servicesOffered.map(
     setErrors({});
 
     // Validations (email/password removed)
-    if (!form.garageName) return setErrors({ garageName: "Garage name is required" });
-    if (!form.ownerName)  return setErrors({ ownerName: "Owner name is required" });
-    if (!form.phone)      return setErrors({ phone: "Phone number is required" });
+    if (!form.garageName) return setErrors({ garageName: ["Garage name is required"] });
+    if (!form.ownerName)  return setErrors({ ownerName: ["Owner name is required" ]});
+    if (!form.phone)      return setErrors({ phone: ["Phone number is required" ]});
     // if (!form.location)   return setErrors({ location: "Please select location" });
 
     try {

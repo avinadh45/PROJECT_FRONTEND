@@ -381,13 +381,13 @@ const handleSubmit = async (e:React.FormEvent) => {
           )}
 
           {/* API error */}
-          {(error || auth.error) && (
+          {(error || auth.errors.general) && (
             <div className="flex items-center gap-2.5 rounded-xl px-4 py-3 mb-4"
                  style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.22)" }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round">
                 <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>
               </svg>
-              <span className="text-red-400 text-[13px] font-medium">{error || auth.error}</span>
+              <span className="text-red-400 text-[13px] font-medium">{error || auth.errors.general}</span>
             </div>
           )}
 

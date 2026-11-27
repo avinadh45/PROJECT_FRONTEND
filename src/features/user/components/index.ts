@@ -1,4 +1,4 @@
 export * from "./Spinner";
-export * from "./FullScreenLoader"
-export * from "./input"
+export * from "./FullscreenLoader"
+export * from "./Input"
 export * from "./Button"

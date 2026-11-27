@@ -47,7 +47,8 @@ const ArrowRightIcon = () => (
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function ForgotPassword() {
   const navigate = useNavigate();
-const { handleforgotpassword, loading, error } = useServiceCenterAuth();
+const { handleforgotpassword, loading, errors } = useServiceCenterAuth();
+const error = errors?.general;
   const [email, setEmail]       = useState("");
   const [focused, setFocused]   = useState(false);
   // const [loading, setLoading]   = useState(false);
