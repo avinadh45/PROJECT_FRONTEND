@@ -1,10 +1,6 @@
-// MotoClineLanding.tsx
-// Drop into a Vite + React + TypeScript + Tailwind v3 project.
-// See tailwind.config comments at the bottom of this file.
-
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-// ─── Scroll-reveal hook ────────────────────────────────────────────────────────
+
 function useReveal(threshold = 0.12) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -32,12 +28,17 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
   );
 }
 
-// ─── Navbar ────────────────────────────────────────────────────────────────────
 const NAV_LINKS = ["Home", "Add Vehicle", "My Vehicle", "Repair", "History"];
 
 function Navbar() {
   const [open, setOpen] = useState(false);
-  const navigation = useNavigate()
+  const navigate = useNavigate();
+
+  const go = (path: string) => {
+    setOpen(false);
+    navigate(path);
+  };
+
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-t border-b border-blue-500/40 bg-[rgba(7,12,28,0.96)] backdrop-blur-md shadow-[0_2px_32px_rgba(0,0,0,0.6)]">
       <div className="max-w-[1300px] mx-auto px-6 lg:px-10 h-14 grid grid-cols-[180px_1fr_200px] items-center">
@@ -55,18 +56,18 @@ function Navbar() {
         <div className="hidden md:flex justify-center items-center gap-[clamp(18px,2.5vw,36px)]">
           {NAV_LINKS.map(l => (
             <a key={l} href="#"
-               className="text-white/70 hover:text-white text-[13px] font-medium tracking-wide
-                          pb-0.5 border-b border-dashed border-white/25 hover:border-white/55
-                          no-underline transition-colors duration-200">
-              {l}``
+               className="group relative text-white/65 hover:text-white text-[12.5px] font-medium tracking-wide
+                          no-underline transition-colors duration-200 py-1">
+              {l}
+              <span className="absolute left-0 -bottom-0.5 h-px w-full origin-left scale-x-0 bg-gradient-to-r from-blue-500 to-cyan-400 transition-transform duration-300 group-hover:scale-x-100" />
             </a>
           ))}
         </div>
 
         {/* CTAs */}
         <div className="hidden md:flex justify-end items-center gap-2.5">
-          <button onClick={()=> navigation("/login")} className="px-6 py-[7px] rounded border border-white/30 bg-white/[0.06] text-white font-syne font-semibold text-[13px] tracking-wide hover:bg-white/[0.14] transition-colors">Login</button>
-          <button onClick={()=> navigation("/register")} className="px-6 py-[7px] rounded border border-blue-500 bg-blue-700 text-white font-syne font-bold text-[13px] tracking-wide hover:bg-blue-500 transition-colors">Sign In</button>
+          <button onClick={() => go("/login")} className="px-6 py-[7px] rounded border border-white/30 bg-white/[0.06] text-white font-syne font-semibold text-[13px] tracking-wide hover:bg-white/[0.14] transition-colors">Login</button>
+          <button onClick={() => go("/register")} className="px-6 py-[7px] rounded border border-blue-500 bg-blue-700 text-white font-syne font-bold text-[13px] tracking-wide hover:bg-blue-500 transition-colors">Sign In</button>
         </div>
 
         {/* Hamburger */}
@@ -80,11 +81,11 @@ function Navbar() {
       {open && (
         <div className="md:hidden flex flex-col gap-4 px-6 pb-5 pt-3 border-t border-blue-500/20 bg-[rgba(7,12,28,0.98)]">
           {NAV_LINKS.map(l => (
-            <a key={l} href="#" className="text-white/80 hover:text-white text-[15px] no-underline transition-colors">{l}</a>
+            <a key={l} href="#" onClick={() => setOpen(false)} className="text-white/80 hover:text-white text-[15px] no-underline transition-colors">{l}</a>
           ))}
           <div className="flex gap-3 mt-1">
-            <button className="px-5 py-2 rounded border border-white/30 bg-white/[0.06] text-white font-syne text-[13px] hover:bg-white/[0.14] transition-colors">Login</button>
-            <button className="px-5 py-2 rounded bg-blue-700 border border-blue-500 text-white font-syne font-bold text-[13px] hover:bg-blue-500 transition-colors">Sign In</button>
+            <button onClick={() => go("/login")} className="px-5 py-2 rounded border border-white/30 bg-white/[0.06] text-white font-syne text-[13px] hover:bg-white/[0.14] transition-colors">Login</button>
+            <button onClick={() => go("/register")} className="px-5 py-2 rounded bg-blue-700 border border-blue-500 text-white font-syne font-bold text-[13px] hover:bg-blue-500 transition-colors">Sign In</button>
           </div>
         </div>
       )}
